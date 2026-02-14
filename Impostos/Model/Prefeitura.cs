@@ -6,12 +6,26 @@ namespace Impostos.Model
 {
     internal class Prefeitura : Entidade
     {
+        public Prefeitura(double caixaInicial) : base("Prefeitura", caixaInicial)
+        {
+        }
 
-        public double Receita { get; set; }
-        public double CustoSalario { get; set; }
-        public double CustoBeneficio { get; set; }
-        public int PopulacaoAtiva { get; set; }
-        public int PopulacaoInativa { get; set; }
+        public double ProcessarFolhaPagamento(out double impostoPopulacao, out double salarioLiquido, out double beneficioSocial)
+        {
+            double Folha = Constantes.PREFEITURA_FUNCIONARIOS * Constantes.PREFEITURA_SALARIO;
+            double Imposto = Folha * Constantes.IMPOSTO_SALARIO_RETIDO;
+            salarioLiquido = Folha - Imposto;
 
+            impostoPopulacao = Imposto;
+
+            PagarSemRestricao(salarioLiquido);
+
+            beneficioSocial = Constantes.PREFEITURA_BENEFICIARIOS * Constantes.PREFEITURA_VALOR_BENEFICIO;
+            PagarSemRestricao(beneficioSocial);
+
+            Receber(Imposto);
+
+            return salarioLiquido;
+        }
     }
 }
